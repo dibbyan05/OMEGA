@@ -1,48 +1,65 @@
-# 🤖 O.M.E.G.A — Operational Mind Engine for General Assistance
+# O.M.E.G.A
+
+**Operational Mind Engine for General Assistance**
 
 > *"I am fully operational and all systems are functional, sir."*
 
-A next-generation local desktop AI voice assistant inspired by Tony Stark's OMEGA.
-Runs **100% free** — no paid APIs, no subscriptions.
+O.M.E.G.A is a voice-controlled desktop AI assistant for Windows, inspired by the assistants of science fiction. Say a wake word, speak naturally, and OMEGA will launch applications, manage windows and files, report system status, describe what is on your screen, remember notes, and answer questions conversationally. It is built entirely on free tools, with no paid APIs or subscriptions.
 
 ---
 
-## 📋 Table of Contents
+## Overview
 
-- [Tech Stack](#-tech-stack--100-free)
-- [Project Structure](#-project-structure)
-- [Step 1 — Get Your Free API Key](#-step-1--get-your-free-openrouter-api-key)
-- [Step 2 — Paste Your API Key](#-step-2--paste-your-api-key-into-configpy)
-- [Step 3 — Install Dependencies](#-step-3--install-dependencies)
-- [Step 4 — Run OMEGA](#-step-4--run-omega)
-- [Wake Word & Commands](#-wake-word--commands)
-- [Custom Modes](#-custom-modes)
-- [Memory System](#-memory-system)
-- [Troubleshooting](#-troubleshooting)
+OMEGA runs on your own computer and combines three layers:
+
+- **Voice interface.** A wake-word listener, speech recognition, and text-to-speech give you a hands-free way to interact.
+- **Intent and planning.** Each spoken command is classified. Recognized actions (open an app, set the volume, lock the PC) are executed directly, and everything else is passed to a language model for a conversational reply.
+- **Computer control.** Dedicated modules handle applications, windows, files, system functions, screen vision, and persistent memory.
+
+Custom **modes** let you chain several actions behind a single phrase, such as "Activate study mode".
 
 ---
 
-## ⚡ Tech Stack — 100% Free
+## Key Features
 
-| Component | Tool | Cost |
-|-----------|------|------|
-| 🧠 AI Brain | `google/gemma-4-31b-it:free` via OpenRouter | FREE |
-| 👁️ Screen Vision | `meta-llama/llama-3.2-11b-vision-instruct:free` via OpenRouter | FREE |
-| 🔊 Text-to-Speech | `pyttsx3` (offline Windows SAPI5) + `gTTS` fallback | FREE |
-| 🎤 Speech Recognition | `SpeechRecognition` + Google free Speech API | FREE |
-| 🖥️ Window Control | `pygetwindow` + `pyautogui` | FREE |
-| 📊 System Stats | `psutil` | FREE |
+| Area | Capabilities |
+|---|---|
+| **Voice** | Wake word ("Omega", "Hey Omega"), interrupt with "Omega stop", exit with "Goodbye Omega" |
+| **Applications** | Open and close apps such as Chrome, VS Code, Spotify, and Discord |
+| **Window control** | Maximize, minimize, close, and switch windows |
+| **Files** | Find, create, move, and delete files and folders; open common folders |
+| **System** | Battery, CPU and RAM stats; lock, sleep, restart, and shutdown (with confirmation); volume control |
+| **Web** | Google and YouTube search, open sites by voice |
+| **Screen vision** | Capture the screen and have an AI model describe it; save screenshots to the Desktop |
+| **Memory** | Remember and recall notes, stored persistently between sessions |
+| **Email** | Dictate recipient, subject, and message to open a ready-to-send draft |
+| **AI chat** | Open-ended questions, code help, and general conversation |
+| **Custom modes** | Study, Gaming, Work, Night, and Presentation modes, plus your own via JSON |
 
 ---
 
-## 📁 Project Structure
+## Technology Stack
 
-```
+| Component | Tool |
+|---|---|
+| AI brain | `google/gemma-4-31b-it:free` via OpenRouter |
+| Screen vision | `meta-llama/llama-3.2-11b-vision-instruct:free` via OpenRouter |
+| Text-to-speech | `pyttsx3` (offline Windows SAPI5) with `gTTS` fallback |
+| Speech recognition | `SpeechRecognition` with Google's free speech API |
+| Window and input control | `pygetwindow`, `pyautogui` |
+| System statistics | `psutil` |
+
+> **Note on connectivity:** OMEGA's control logic runs locally, but the AI brain, screen vision, speech recognition, and the gTTS fallback rely on online services. An internet connection is required for those features.
+
+---
+
+## Project Structure
+
+```text
 OMEGA/
-│
-├── main.py                ← ▶ Run this to start OMEGA
-├── config.py              ← ⚙️ PASTE YOUR API KEY HERE
-├── requirements.txt       ← 📦 All dependencies
+├── main.py                ← Entry point
+├── config.py              ← API key and settings
+├── requirements.txt       ← Dependencies
 │
 ├── brain/
 │   ├── llm.py             ← OpenRouter API client
@@ -50,241 +67,129 @@ OMEGA/
 │   └── planner.py         ← Action executor
 │
 ├── voice/
-│   ├── tts.py             ← Text-to-Speech (pyttsx3 + gTTS)
+│   ├── tts.py             ← Text-to-speech (pyttsx3 + gTTS)
 │   ├── listen.py          ← Microphone input
 │   └── wakeword.py        ← Wake word detector
 │
 ├── computer/
 │   ├── apps.py            ← Open / close applications
-│   ├── windows.py         ← Window maximize/minimize/close
-│   ├── files.py           ← File find/create/move/delete
-│   └── system.py          ← Shutdown/sleep/lock/volume/battery
+│   ├── windows.py         ← Window control
+│   ├── files.py           ← File find / create / move / delete
+│   └── system.py          ← Power, lock, volume, battery
 │
 ├── vision/
 │   └── screen.py          ← Screenshot + AI screen description
 │
 ├── memory/
-│   ├── memory.py          ← Remember/recall notes
+│   ├── memory.py          ← Remember / recall notes
 │   └── memory.json        ← Persistent storage (auto-created)
 │
 └── commands/
-    └── custom.json        ← Study/Gaming/Work mode configs
+    └── custom.json        ← Custom mode definitions
 ```
 
 ---
 
-## 🔑 Step 1 — Get Your Free OpenRouter API Key
+## Getting Started
 
-OpenRouter gives you **free access** to Gemma 4, Llama Vision, and more.
+### Prerequisites
 
-1. Go to **[https://openrouter.ai](https://openrouter.ai)**
-2. Click **"Sign In"** → create a free account (Google sign-in works)
-3. Once logged in, click your profile icon → **"API Keys"**
-4. Click **"Create Key"** → give it a name like `omega`
-5. **Copy the key** — it starts with `sk-or-v1-...`
+- Windows with a working microphone and speakers
+- Python 3
+- A free [OpenRouter](https://openrouter.ai) account
 
-> ⚠️ **Keep your API key private.** Do not share it publicly or commit it to GitHub.
+### 1. Get an API key
 
----
+1. Sign in at [openrouter.ai](https://openrouter.ai).
+2. Open your profile menu, choose **API Keys**, and click **Create Key**.
+3. Copy the key (it starts with `sk-or-v1-`).
 
-## 🔧 Step 2 — Paste Your API Key into `config.py`
+### 2. Configure the key
 
-Open the file:
+The recommended approach is an environment variable, which keeps the key out of your source files:
 
-```
-OMEGA/config.py
-```
-
-Find this section near the **top of the file** (around line 10):
-
-```python
-# ─────────────────────────────────────────────────────────────
-#  OPENROUTER  —  FREE MODELS ONLY
-# ─────────────────────────────────────────────────────────────
-OPENROUTER_API_KEY = os.getenv(
-    "OPENROUTER_API_KEY",
-    "sk-or-v1-PASTE_YOUR_KEY_HERE"       # ← REPLACE THIS
-)
+```bash
+setx OPENROUTER_API_KEY "sk-or-v1-your-key-here"
 ```
 
-Replace `sk-or-v1-PASTE_YOUR_KEY_HERE` with your actual key:
+Restart your terminal afterward. Alternatively, paste the key into `config.py`:
 
 ```python
 OPENROUTER_API_KEY = os.getenv(
     "OPENROUTER_API_KEY",
-    "sk-or-v1-abc123yourrealkeygoeshere"  # ← your real key
+    "sk-or-v1-your-key-here"
 )
 ```
 
-### ✅ That's it — that's the only place you need to paste anything.
+> **Keep your key private.** Never commit it to a public repository. If you use `config.py`, add it to `.gitignore`, or use a `.env` file with `python-dotenv`.
 
-> 💡 **Alternatively**, you can set it as a system environment variable:
-> ```
-> Windows: setx OPENROUTER_API_KEY "sk-or-v1-your-key-here"
-> ```
-> Then you don't need to touch `config.py` at all.
-
----
-
-## 📦 Step 3 — Install Dependencies
-
-Open a terminal in the `OMEGA/` folder and run:
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-This installs everything:
+If `PyAudio` fails to install:
 
-| Package | Purpose |
-|---------|---------|
-| `SpeechRecognition` | Microphone input |
-| `PyAudio` | Audio driver for microphone |
-| `pyttsx3` | Offline text-to-speech (primary) |
-| `gTTS` | Google free TTS (fallback) |
-| `playsound` | Plays the gTTS audio file |
-| `requests` | OpenRouter API calls |
-| `Pillow` | Screenshots |
-| `pyautogui` | Keyboard/mouse automation |
-| `pygetwindow` | Window control |
-| `psutil` | CPU / battery / RAM stats |
+```bash
+pip install pipwin
+pipwin install pyaudio
+```
 
-> ⚠️ If `PyAudio` fails to install:
-> ```bash
-> pip install pipwin
-> pipwin install pyaudio
-> ```
-
----
-
-## ▶️ Step 4 — Run OMEGA
+### 4. Run
 
 ```bash
 python main.py
 ```
 
-You should see the boot banner:
-
-```
-╔══════════════════════════════════════════════════════════════════════════╗
-║                        O.M.E.G.A  v5.0                               ║
-║              Operational Mind Engine for General Assistance                       ║
-╚══════════════════════════════════════════════════════════════════════════╝
-
-⏳  Waiting for wake word  ('Omega' / 'Hey Omega') ...
-```
-
-OMEGA will say:
-> *"Systems online. Hello sir, O.M.E.G.A version five is up and ready. What do you need?"*
+OMEGA displays its boot banner, greets you aloud, and waits for the wake word.
 
 ---
 
-## 🎤 Wake Word & Commands
+## Using OMEGA
 
-### Activate OMEGA
-Say any of these:
-- **"Omega"**
-- **"Hey Omega"**
-- **"O.M.E.G.A"**
+### Voice controls
 
-### Stop Speaking
-Say **"Omega stop"** at any time to interrupt speech immediately.
+| Say | Effect |
+|---|---|
+| "Omega" / "Hey Omega" | Wake the assistant |
+| "Omega stop" | Interrupt speech immediately |
+| "Goodbye Omega" / "Exit" | Shut down OMEGA |
 
-### Shut Down OMEGA
-Say **"Goodbye Omega"** or **"Exit"**.
+### Example commands
 
----
+| Category | Examples |
+|---|---|
+| Apps | "Open Chrome", "Close Spotify", "Launch Discord" |
+| Windows | "Maximize Chrome", "Switch window", "Close this window" |
+| Files | "Find my physics notes", "Create file homework.txt", "Open Downloads folder" |
+| System | "Battery status", "CPU usage", "Lock computer", "Shutdown" |
+| Volume | "Volume up", "Set volume to 60" |
+| Web | "Search quantum physics", "Search YouTube for lo-fi music" |
+| Vision | "Look at my screen", "Take a screenshot" |
+| Memory | "Remember my project is OMEGA", "What did you remember?" |
+| Email | "Send an email" |
+| AI chat | "How does quantum entanglement work?", "Tell me a joke" |
 
-## 💬 Example Commands
-
-### 🖥️ Apps
-| Say | Action |
-|-----|--------|
-| `"Open Chrome"` | Launches Chrome |
-| `"Open VS Code"` | Launches Visual Studio Code |
-| `"Close Spotify"` | Kills Spotify process |
-| `"Launch Discord"` | Opens Discord |
-
-### 🪟 Windows
-| Say | Action |
-|-----|--------|
-| `"Maximize Chrome"` | Maximizes Chrome window |
-| `"Minimize this window"` | Minimizes active window |
-| `"Switch window"` | Alt+Tab |
-| `"Close this window"` | Closes active window |
-
-### 📁 Files
-| Say | Action |
-|-----|--------|
-| `"Find my physics notes"` | Searches & opens the file |
-| `"Create file homework.txt"` | Creates file on Desktop |
-| `"Create folder Projects"` | Creates folder on Desktop |
-| `"Open Downloads folder"` | Opens Downloads |
-
-### 🔋 System
-| Say | Action |
-|-----|--------|
-| `"Battery status"` | Reports battery % |
-| `"CPU usage"` | Reports CPU & RAM |
-| `"Lock computer"` | Locks the PC |
-| `"Shutdown"` | Asks for confirmation, then shuts down |
-| `"Restart"` | Asks for confirmation, then restarts |
-| `"Sleep"` | Puts PC to sleep |
-
-### 🔊 Volume
-| Say | Action |
-|-----|--------|
-| `"Volume up"` | Increases volume |
-| `"Volume down"` | Decreases volume |
-| `"Set volume to 60"` | Sets volume to 60% |
-
-### 🌐 Web
-| Say | Action |
-|-----|--------|
-| `"Search quantum physics"` | Google search |
-| `"Search YouTube for lo-fi music"` | YouTube search |
-| `"Open youtube"` | Opens YouTube |
-
-### 📸 Screen Vision
-| Say | Action |
-|-----|--------|
-| `"Look at my screen"` | Takes screenshot, AI describes it |
-| `"Take a screenshot"` | Saves screenshot to Desktop |
-
-### 🧠 Memory
-| Say | Action |
-|-----|--------|
-| `"Remember my project is OMEGA"` | Stores the note |
-| `"What did you remember?"` | Recalls stored notes |
-
-### 📧 Email
-| Say | Action |
-|-----|--------|
-| `"Send an email"` | OMEGA asks for recipient, subject, and message → opens mailto draft |
-
-### 🤖 AI Chat
-Anything not matched above gets sent directly to Gemma 4 for a conversational answer:
-- `"How does quantum entanglement work?"`
-- `"Write me a Python function to sort a list"`
-- `"Tell me a joke"`
+Shutdown and restart always ask for confirmation first.
 
 ---
 
-## 🎮 Custom Modes
+## Custom Modes
 
-Say `"Activate [mode] mode"`:
+Activate a mode by saying "Activate [mode] mode".
 
-| Mode | What it does |
-|------|-------------|
-| `"Study mode"` | Closes Discord & Spotify, opens VS Code + Notion |
-| `"Gaming mode"` | Opens Discord + Spotify, sets volume to 70% |
-| `"Work mode"` | Opens Chrome + VS Code + Gmail, sets volume to 40% |
-| `"Night mode"` | Lowers volume to 20%, opens Quick Settings |
-| `"Presentation mode"` | Closes distractions, opens PowerPoint, sets volume to 60% |
+| Mode | Behavior |
+|---|---|
+| Study | Closes Discord and Spotify; opens VS Code and Notion |
+| Gaming | Opens Discord and Spotify; sets volume to 70% |
+| Work | Opens Chrome, VS Code, and Gmail; sets volume to 40% |
+| Night | Lowers volume to 20%; opens Quick Settings |
+| Presentation | Closes distractions; opens PowerPoint; sets volume to 60% |
 
-### Adding Custom Modes
+### Creating your own
 
-Edit `commands/custom.json` to add your own:
+Add an entry to `commands/custom.json`:
 
 ```json
 {
@@ -300,100 +205,65 @@ Edit `commands/custom.json` to add your own:
 }
 ```
 
-**Available step types:**
-
-| Type | Value | Example |
-|------|-------|---------|
-| `open_app` | app name | `"chrome"`, `"vscode"` |
-| `close_app` | app name | `"discord"` |
-| `open_url` | full URL | `"https://notion.so"` |
+| Step type | Value | Example |
+|---|---|---|
+| `open_app` | App name | `"chrome"` |
+| `close_app` | App name | `"discord"` |
+| `open_url` | Full URL | `"https://notion.so"` |
 | `volume` | 0–100 | `"60"` |
-| `speak` | text to say | `"Done sir."` |
-| `sleep` | seconds | `"1.5"` |
-| `key` | hotkey combo | `"win+d"` |
+| `speak` | Text to say | `"Done sir."` |
+| `sleep` | Seconds | `"1.5"` |
+| `key` | Hotkey combo | `"win+d"` |
 
 ---
 
-## 🧠 Memory System
+## Memory
 
-Memory is stored in `memory/memory.json` — it persists between sessions.
+Notes and facts are stored in `memory/memory.json` and persist across sessions.
 
 ```json
 {
   "notes": [
     { "text": "my project is OMEGA", "when": "2026-06-10T17:00:00" }
   ],
-  "facts_about_user": {
-    "project": "OMEGA"
-  },
+  "facts_about_user": { "project": "OMEGA" },
   "reminders": []
 }
 ```
 
-To clear all memory, delete `memory/memory.json` — it will be recreated automatically.
+To clear memory, delete the file; it is recreated automatically.
 
 ---
 
-## 🛠️ Troubleshooting
+## Troubleshooting
 
-### ❌ "No module named 'pyaudio'"
-```bash
-pip install pipwin
-pipwin install pyaudio
-```
-
-### ❌ OMEGA doesn't hear me
-- Make sure your microphone is set as the **default recording device** in Windows Sound Settings.
-- Try speaking louder or adjusting `SR_ENERGY_THRESHOLD` in `config.py` (lower = more sensitive):
-  ```python
-  SR_ENERGY_THRESHOLD = 200   # default is 300
-  ```
-
-### ❌ API errors / no AI response
-- Check that your API key in `config.py` is correct.
-- Visit [openrouter.ai/activity](https://openrouter.ai/activity) to verify your key is active.
-- Free models may occasionally hit rate limits — wait a few seconds and try again.
-
-### ❌ TTS voice sounds wrong
-Change the preferred voice in `config.py`:
-```python
-TTS_VOICE_PREFERENCES = ["david", "mark", "george", "zira"]
-```
-`david` = male US English · `zira` = female US English
-
-### ❌ "Look at my screen" does not work
-The vision model requires an internet connection (it's a free OpenRouter model).
-Make sure `meta-llama/llama-3.2-11b-vision-instruct:free` is available on your OpenRouter account.
+| Problem | Solution |
+|---|---|
+| `No module named 'pyaudio'` | Run `pip install pipwin` then `pipwin install pyaudio` |
+| OMEGA does not hear me | Set your microphone as the default recording device in Windows, and lower `SR_ENERGY_THRESHOLD` in `config.py` (for example to `200`) to increase sensitivity |
+| No AI response or API errors | Verify the key in `config.py` or your environment variable, check your key status at [openrouter.ai/activity](https://openrouter.ai/activity), and retry after a few seconds if you hit a free-tier rate limit |
+| Voice sounds wrong | Change `TTS_VOICE_PREFERENCES` in `config.py`, for example `["david", "mark", "george", "zira"]` (`david` = male US English, `zira` = female US English) |
+| "Look at my screen" fails | Confirm you have an internet connection and that the vision model is available on your OpenRouter account |
 
 ---
 
-## 🔒 Keeping Your API Key Safe
+## Security Notes
 
-- **Never** paste your key into a public GitHub repo.
-- Use the **environment variable** method for production:
-  ```bash
-  # Run once in terminal (permanent):
-  setx OPENROUTER_API_KEY "sk-or-v1-your-key-here"
-  ```
-- Or create a `.env` file (never commit it) and load with `python-dotenv`.
+- Treat your OpenRouter API key like a password and keep it out of version control.
+- Prefer the `OPENROUTER_API_KEY` environment variable over hard-coding the key.
+- Screen vision sends a screenshot to a third-party model. Avoid using it while sensitive information is visible.
 
 ---
 
-## 📝 Quick Reference Card
+## Quick Reference
 
+```text
+API key   →  OPENROUTER_API_KEY (environment variable or config.py)
+Start     →  python main.py
+Wake      →  "Omega" / "Hey Omega"
+Stop talk →  "Omega stop"
+Exit      →  "Goodbye Omega"
+Modes     →  "Activate study mode" / "gaming mode" / etc.
+Memory    →  "Remember [anything]"
+Vision    →  "Look at my screen"
 ```
-🔑 API Key     →  config.py  line ~14  (OPENROUTER_API_KEY)
-▶️  Start       →  python main.py
-🎤 Wake        →  Say "Omega" or "Hey Omega"
-🛑 Stop        →  Say "Omega stop"
-🚪 Exit        →  Say "Goodbye Omega"
-🎮 Modes       →  Say "Activate study mode" / "gaming mode" / etc.
-🧠 Remember    →  Say "Remember [anything]"
-👁️  Screen      →  Say "Look at my screen"
-```
-
----
-
-*Built with ❤️ — Powered entirely by free tools.*
-#   O M E G A  
- 
